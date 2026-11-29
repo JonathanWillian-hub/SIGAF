@@ -13,7 +13,7 @@ Equipe: Gabriel Morais Pinto, Jonathan Willian de Paula Santos, Kauê Alexandre 
 ## 🛠️ Tecnologias
 
 | Camada | Tecnologia |
-|---|---|
+|--|--|
 | Back-end / API REST | **Node.js** 20+, Express 5, JWT, bcrypt e Helmet |
 | Front-end | **Vue.js 3**, Vite, Vue Router, Pinia, GSAP (animações) e Lucide Icons |
 | Banco de dados | **PostgreSQL no Supabase** (driver `pg`); PGlite para desenvolvimento local |
