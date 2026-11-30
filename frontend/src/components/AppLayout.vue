@@ -54,7 +54,7 @@ const tituloTopo = computed(() => {
 });
 
 const ativo = (to) => (to === '/' ? rota.path === '/' : rota.path.startsWith(to));
-const mostrarAtalhoNovo = computed(() => ['/', '/atividades', '/substituicoes'].includes(rota.path));
+const mostrarAtalhoNovo = computed(() => auth.ehGestao && ['/', '/atividades', '/substituicoes'].includes(rota.path));
 
 const busca = ref('');
 function buscar() {

@@ -32,8 +32,7 @@ rotas.get('/formulario', async (req, res) => {
   const exigeSubstituido = CategoriasComSubstituido.includes(categoria);
 
   let executores;
-  if (usuario.perfil === 'COLABORADOR') executores = [{ id: usuario.id, nome: usuario.nome, matricula: usuario.matricula }];
-  else if (usuario.perfil === 'GESTOR' && usuario.setorId) {
+  if (usuario.perfil === 'GESTOR' && usuario.setorId) {
     executores = await query('SELECT id, nome, matricula FROM usuarios WHERE ativo AND (setor_id=? OR id=?) ORDER BY nome', [usuario.setorId, usuario.id]);
   } else executores = await query('SELECT id, nome, matricula FROM usuarios WHERE ativo ORDER BY nome');
 
@@ -45,7 +44,7 @@ rotas.get('/formulario', async (req, res) => {
     categoria,
     rotulo: RotuloCategoria[categoria],
     campos: {
-      executorId: { obrigatorio: true, travado: usuario.perfil === 'COLABORADOR' },
+      executorId: { obrigatorio: true, travado: false },
       substituidoId: { habilitado: exigeSubstituido, obrigatorio: exigeSubstituido },
       data: { obrigatorio: true },
       horarioInicio: { obrigatorio: true },

@@ -14,17 +14,18 @@ function podeVer(usuario, registro) {
   return false;
 }
 
+// Só o gestor gerencia (cria, altera e exclui) atividades, e apenas as do próprio setor.
+// O colaborador apenas consulta as atividades em que é o executor.
 function podeEditar(usuario, registro) {
-  if (usuario.perfil === 'GESTOR') return podeVer(usuario, registro);
-  const dono = registro.executorId === usuario.id || registro.criadoPorId === usuario.id;
-  return dono && registro.status !== 'HOMOLOGADO';
+  return usuario.perfil === 'GESTOR' && podeVer(usuario, registro);
+}
+
+function somenteGestor(req, _res, next) {
+  if (req.usuario.perfil !== 'GESTOR') return next(proibido('Colaboradores só podem consultar as próprias atividades. Fale com seu gestor para registrar ou corrigir uma atividade.'));
+  return next();
 }
 
 async function conferirExecutor(usuario, registro) {
-  if (usuario.perfil === 'COLABORADOR') {
-    registro.executorId = usuario.id;
-    return;
-  }
   // Gestor só enxerga o próprio setor; o registro sempre fica no setor dele para não "sumir" do painel.
   if (usuario.perfil === 'GESTOR' && usuario.setorId) {
     registro.setorId = usuario.setorId;
@@ -74,7 +75,7 @@ rotas.get('/:id', async (req, res) => {
   res.json(registro);
 });
 
-rotas.post('/', async (req, res) => {
+rotas.post('/', somenteGestor, async (req, res) => {
   const registro = new RegistroAtividade(req.body || {});
   await conferirExecutor(req.usuario, registro);
   const erros = registro.validar();
@@ -88,7 +89,7 @@ rotas.post('/', async (req, res) => {
   res.status(201).json({ mensagem: 'Registro salvo com sucesso', registro: await buscarDetalhe(registro.id) });
 });
 
-rotas.put('/:id', async (req, res) => {
+rotas.put('/:id', somenteGestor, async (req, res) => {
   const atual = await buscarDetalhe(Number(req.params.id));
   if (!atual) throw naoEncontrado('Registro');
   if (!podeEditar(req.usuario, atual)) throw proibido('Este registro não pode mais ser alterado por você.');
@@ -101,7 +102,7 @@ rotas.put('/:id', async (req, res) => {
   res.json({ mensagem: 'Registro atualizado com sucesso', registro: await buscarDetalhe(registro.id) });
 });
 
-rotas.delete('/:id', async (req, res) => {
+rotas.delete('/:id', somenteGestor, async (req, res) => {
   const atual = await buscarDetalhe(Number(req.params.id));
   if (!atual) throw naoEncontrado('Registro');
   if (!podeEditar(req.usuario, atual)) throw proibido('Este registro não pode ser excluído por você.');

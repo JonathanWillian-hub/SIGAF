@@ -8,9 +8,11 @@ import Avatar from '../components/Avatar.vue';
 import Paginacao from '../components/Paginacao.vue';
 import RegistroDetalhe from '../components/RegistroDetalhe.vue';
 import { api } from '../services/api.js';
+import { useAuth } from '../stores/auth.js';
 import { dataBR, duracao, hojeISO, numero } from '../utils/formatos.js';
 
 const router = useRouter();
+const auth = useAuth();
 const dias = ref(30);
 const filtros = reactive({ busca: '', status: '' });
 const pagina = ref(1);
@@ -44,13 +46,13 @@ const ate = computed(() => Math.min(pagina.value * 8, resultado.value?.total || 
     <div class="page-head">
       <div>
         <h1>Substituições</h1>
-        <p>Controle e homologação de substituições temporárias, trocas de posto e coberturas de afastamento.</p>
+        <p>{{ auth.ehGestao ? 'Controle e homologação de substituições temporárias, trocas de posto e coberturas de afastamento.' : 'Consulta das substituições e coberturas em que você atuou.' }}</p>
       </div>
       <div class="page-actions">
         <div class="segment" role="group" aria-label="Período">
           <button v-for="n in [30, 90]" :key="n" :class="{ ativo: dias === n }" @click="mudarPeriodo(n)">{{ n }} dias</button>
         </div>
-        <button class="btn btn-primary acao-principal" @click="router.push('/atividades/nova')"><Plus :size="17" /> Nova Substituição</button>
+        <button v-if="auth.ehGestao" class="btn btn-primary acao-principal" @click="router.push('/atividades/nova')"><Plus :size="17" /> Nova Substituição</button>
       </div>
     </div>
 
