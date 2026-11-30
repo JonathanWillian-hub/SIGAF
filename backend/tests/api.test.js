@@ -49,26 +49,30 @@ describe('Autenticação e controle de acesso', () => {
   });
 });
 
-describe('RF01 / RF02: registro de atividade', () => {
+describe('RF01 / RF02: registro de atividade (feito pelo gestor)', () => {
+  let carlosId;
+  before(async () => {
+    carlosId = (await request(app).get('/api/auth/me').set(auth('colaborador'))).body.usuario.id;
+  });
   test('lista as 4 categorias', async () => {
-    const r = await request(app).get('/api/apontamentos/categorias').set(auth('colaborador'));
+    const r = await request(app).get('/api/apontamentos/categorias').set(auth('gestor'));
     assert.deepEqual(r.body.map((c) => c.codigo), ['ATIVIDADE_EXTRAORDINARIA', 'SUBSTITUICAO', 'COBERTURA_HORARIO', 'APOIO_OPERACIONAL']);
   });
   test('A1: campos obrigatórios vazios = 422 com os campos', async () => {
-    const r = await request(app).post('/api/registros').set(auth('colaborador')).send({});
+    const r = await request(app).post('/api/registros').set(auth('gestor')).send({});
     assert.equal(r.status, 422);
     assert.ok(r.body.campos.descricaoTarefas);
   });
   test('A2: fim antes do início = 422', async () => {
-    const r = await request(app).post('/api/registros').set(auth('colaborador')).send({
-      categoria: 'ATIVIDADE_EXTRAORDINARIA', data: '2026-10-20', horarioInicio: '18:00', horarioFim: '09:00', setorId: 1, descricaoTarefas: 'Inventário',
+    const r = await request(app).post('/api/registros').set(auth('gestor')).send({
+      categoria: 'ATIVIDADE_EXTRAORDINARIA', executorId: carlosId, data: '2026-10-20', horarioInicio: '18:00', horarioFim: '09:00', setorId: 1, descricaoTarefas: 'Inventário',
     });
     assert.equal(r.status, 422);
     assert.match(r.body.erro, /Inconsistência de horário/);
   });
   test('registro válido é salvo com "Registro salvo com sucesso"', async () => {
-    const r = await request(app).post('/api/registros').set(auth('colaborador')).send({
-      categoria: 'SUBSTITUICAO', substituidoId: 5, data: '2026-10-20', horarioInicio: '08:00', horarioFim: '12:00', setorId: 1,
+    const r = await request(app).post('/api/registros').set(auth('gestor')).send({
+      categoria: 'SUBSTITUICAO', executorId: carlosId, substituidoId: 5, data: '2026-10-20', horarioInicio: '08:00', horarioFim: '12:00', setorId: 1,
       descricaoTarefas: 'Teste automatizado: cobertura da doca 3',
     });
     assert.equal(r.status, 201);
@@ -76,9 +80,36 @@ describe('RF01 / RF02: registro de atividade', () => {
     assert.equal(r.body.registro.status, 'PENDENTE');
     criadoId = r.body.registro.id;
   });
-  test('colaborador sempre fica como executor do próprio registro', async () => {
+  test('colaborador vê a atividade registrada para ele', async () => {
     const r = await request(app).get(`/api/registros/${criadoId}`).set(auth('colaborador'));
+    assert.equal(r.status, 200);
     assert.equal(r.body.executorNome, 'Carlos Mendes');
+  });
+});
+
+describe('Colaborador só consulta as próprias atividades', () => {
+  const corpo = {
+    categoria: 'ATIVIDADE_EXTRAORDINARIA', data: '2026-10-20', horarioInicio: '08:00', horarioFim: '10:00', setorId: 1, descricaoTarefas: 'Tentativa do colaborador',
+  };
+  test('não cria atividade (403)', async () => {
+    const r = await request(app).post('/api/registros').set(auth('colaborador')).send(corpo);
+    assert.equal(r.status, 403);
+  });
+  test('não altera nem exclui a própria atividade (403)', async () => {
+    assert.equal((await request(app).put(`/api/registros/${criadoId}`).set(auth('colaborador')).send(corpo)).status, 403);
+    assert.equal((await request(app).delete(`/api/registros/${criadoId}`).set(auth('colaborador'))).status, 403);
+    assert.equal((await request(app).get(`/api/registros/${criadoId}`).set(auth('colaborador'))).status, 200, 'o registro continua lá');
+  });
+  test('não abre o formulário de apontamento (403)', async () => {
+    assert.equal((await request(app).get('/api/apontamentos/categorias').set(auth('colaborador'))).status, 403);
+    assert.equal((await request(app).get('/api/apontamentos/formulario').query({ categoria: 'SUBSTITUICAO' }).set(auth('colaborador'))).status, 403);
+  });
+  test('a lista dele só tem atividades em que ele é o executor', async () => {
+    const me = (await request(app).get('/api/auth/me').set(auth('colaborador'))).body.usuario;
+    const r = await request(app).get('/api/registros').query({ porPagina: 100 }).set(auth('colaborador'));
+    assert.equal(r.status, 200);
+    assert.ok(r.body.itens.length > 0);
+    assert.ok(r.body.itens.every((i) => i.executorId === me.id || i.criadoPorId === me.id));
   });
 });
 

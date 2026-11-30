@@ -102,7 +102,7 @@ rotas.get('/', async (req, res) => {
 
   if (!gestao) {
     const [rej] = rejProprios;
-    if (Number(rej.n)) resposta.alertas.push({ tipo: 'erro', titulo: 'Registros rejeitados para corrigir', valor: `${rej.n}`, link: '/atividades?status=REJEITADO' });
+    if (Number(rej.n)) resposta.alertas.push({ tipo: 'erro', titulo: 'Registros rejeitados pelo gestor', valor: `${rej.n}`, link: '/atividades?status=REJEITADO' });
     if (pendentesGeral.registros) resposta.alertas.push({ tipo: 'info', titulo: 'Aguardando homologação do gestor', valor: `${pendentesGeral.registros}`, link: '/atividades?status=PENDENTE' });
   } else {
     const [[antigo], [sub], [extra]] = [antigos, subPend, topExtra];
