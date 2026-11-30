@@ -42,7 +42,8 @@ export function criarApp() {
   });
 
   app.use('/api/auth', authRotas);
-  app.use('/api/apontamentos', autenticar, daEmpresa, apontamentosRotas);
+  // Registrar atividades é tarefa do gestor; o colaborador só consulta as próprias (GET /api/registros).
+  app.use('/api/apontamentos', autenticar, soGestor, apontamentosRotas);
   app.use('/api/registros', autenticar, daEmpresa, registrosRotas);
   app.use('/api/homologacao', autenticar, soGestor, homologacaoRotas);
   app.use('/api/relatorios', autenticar, autorizar(GESTOR, ADMINISTRADOR), relatoriosRotas);

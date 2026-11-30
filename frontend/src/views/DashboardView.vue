@@ -54,7 +54,7 @@ const ICONE_ALERTA = { erro: AlertCircle, aviso: AlertTriangle, info: Info };
         <div class="segment" role="group" aria-label="Período">
           <button v-for="n in [7, 30, 90]" :key="n" :class="{ ativo: dias === n }" @click="dias = n">{{ n }} dias</button>
         </div>
-        <button class="btn btn-primary acao-principal" @click="router.push('/atividades/nova')"><Plus :size="17" /> Novo Registro</button>
+        <button v-if="auth.ehGestao" class="btn btn-primary acao-principal" @click="router.push('/atividades/nova')"><Plus :size="17" /> Novo Registro</button>
       </div>
     </div>
 
@@ -146,7 +146,7 @@ const ICONE_ALERTA = { erro: AlertCircle, aviso: AlertTriangle, info: Info };
               <td class="nowrap">{{ dataBR(r.data) }}<span class="so-celular tiny muted">, {{ horaCurta(r.horarioInicio) }} às {{ horaCurta(r.horarioFim) }}, {{ r.setorNome }}</span><div class="tiny muted so-desktop">{{ horaCurta(r.horarioInicio) }} às {{ horaCurta(r.horarioFim) }} (<span :style="{ color: CATEGORIAS[r.categoria]?.cor === 'laranja' ? 'var(--orange)' : 'var(--accent)' }">{{ duracao(r.minutos) }}</span>)</div></td>
               <td class="c-canto"><Badges :status="r.status" /></td>
             </tr>
-            <tr v-if="d && !d.recentes.length"><td class="muted">Nenhum registro ainda. Use "Novo Registro" para começar.</td></tr>
+            <tr v-if="d && !d.recentes.length"><td class="muted">{{ auth.ehGestao ? 'Nenhum registro ainda. Use "Novo Registro" para começar.' : 'Nenhuma atividade registrada para você ainda. Seu gestor registra as atividades da equipe.' }}</td></tr>
           </tbody>
         </table>
       </div>

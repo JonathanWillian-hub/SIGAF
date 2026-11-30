@@ -18,7 +18,7 @@ Equipe: Gabriel Morais Pinto, Jonathan Willian de Paula Santos, Kauê Alexandre 
 | Front-end | **Vue.js 3**, Vite, Vue Router, Pinia, GSAP (animações) e Lucide Icons |
 | Banco de dados | **PostgreSQL no Supabase** (driver `pg`); PGlite para desenvolvimento local |
 | Relatórios | PDFKit (PDF), ExcelJS (Excel) e CSV |
-| Testes | `node:test` + Supertest (64 testes) |
+| Testes | `node:test` + Supertest (68 testes) |
 
 ## 🧩 Arquitetura
 
@@ -79,8 +79,8 @@ npm run dev                   # interface em http://localhost:5173
 
 | Perfil | E-mail | O que vê |
 |---|---|---|
-| Colaborador | `colaborador@sigaf.com` | só os próprios registros; abre chamados de suporte |
-| Gestor | `gestor@sigaf.com` | registros da equipe (Logística & Expedição), homologação, relatórios e criação de contas de colaboradores da equipe; abre chamados de suporte |
+| Colaborador | `colaborador@sigaf.com` | **só consulta** as próprias atividades (não cria, não altera e não exclui); abre chamados de suporte |
+| Gestor | `gestor@sigaf.com` | registra, altera e exclui as atividades da equipe (Logística & Expedição), homologação, relatórios e criação de contas de colaboradores da equipe; abre chamados de suporte |
 | Administrador | `admin@sigaf.com` | conta dos desenvolvedores (suporte da plataforma): cadastra gestores, colaboradores, setores e disciplinas, ativa e desativa contas, atende os chamados e emite relatórios de qualquer setor quando a empresa pede. **Não acessa** registros, painel, homologação nem auditoria da empresa |
 
 ### Outros comandos
@@ -90,7 +90,7 @@ npm run db:seed               # (em backend/) insere os dados de demonstração;
 npm run db:local              # (em backend/) sobe um PostgreSQL local (PGlite) para trabalhar sem internet
 npm run db:setup              # (em backend/) recria as tabelas e os dados; só aceita o banco local
 npm run db:migrar             # (em backend/) adiciona as colunas novas (perfil) num banco que já existe, sem apagar dados
-npm test                      # (em backend/) roda os 64 testes; use o banco local, porque eles gravam dados
+npm test                      # (em backend/) roda os 68 testes; use o banco local, porque eles gravam dados
 npm run gerar-certificado     # (em backend/) gera certificado autoassinado; depois HTTPS_ENABLED=true no .env
 ```
 

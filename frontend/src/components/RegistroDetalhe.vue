@@ -21,12 +21,8 @@ onMounted(async () => {
   try { r.value = await api.get(`/registros/${props.id}`); } catch (e) { erro.value = e.message; }
 });
 
-const podeEditar = computed(() => {
-  if (!r.value) return false;
-  if (auth.ehGestao) return true;
-  const dono = r.value.executorId === auth.usuario.id || r.value.criadoPorId === auth.usuario.id;
-  return dono && r.value.status !== 'HOMOLOGADO';
-});
+// Só o gestor gerencia atividades; o colaborador apenas consulta as dele.
+const podeEditar = computed(() => Boolean(r.value) && auth.ehGestao);
 
 async function excluir() {
   if (!confirm('Excluir este registro? A ação ficará registrada na auditoria.')) return;

@@ -73,13 +73,13 @@ watch(() => rota.query.busca, (v, antigo) => { if (v !== antigo) { lerQuery(); b
     <div class="page-head">
       <div>
         <h1>Atividades</h1>
-        <p>Registro, acompanhamento e histórico de atividades operacionais</p>
+        <p>{{ auth.ehGestao ? 'Registro, acompanhamento e histórico de atividades operacionais' : 'Consulta das suas atividades registradas pelo gestor e do andamento da homologação' }}</p>
       </div>
       <div class="page-actions">
         <div class="segment" role="group" aria-label="Período">
           <button v-for="n in [7, 30, 90]" :key="n" :class="{ ativo: periodo === n }" @click="aplicarPeriodo(n)">{{ n }} dias</button>
         </div>
-        <button class="btn btn-primary acao-principal" @click="router.push('/atividades/nova')"><Plus :size="17" /> Nova Atividade</button>
+        <button v-if="auth.ehGestao" class="btn btn-primary acao-principal" @click="router.push('/atividades/nova')"><Plus :size="17" /> Nova Atividade</button>
       </div>
     </div>
 
